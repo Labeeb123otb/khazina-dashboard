@@ -420,11 +420,13 @@ function setSyncStatus(status){
   else{txt.textContent='محلي'}
 }
 
+var DEFAULT_FB={apiKey:"AIzaSyDqk9Ge5MKXR3POuV7VH2DC5nrt82MOf7M",authDomain:"khazina-ba2ce.firebaseapp.com",projectId:"khazina-ba2ce",storageBucket:"khazina-ba2ce.firebasestorage.app",appId:"1:655671244906:web:2cdfb2f073e71d07ed7213"};
+
 function initFirebase(){
   var cfg=localStorage.getItem(LS_FB);
-  if(!cfg){setSyncStatus('offline');return false}
+  if(cfg){try{cfg=JSON.parse(cfg)}catch(e){cfg=null}}
+  if(!cfg||!cfg.apiKey){cfg=DEFAULT_FB}
   try{
-    cfg=JSON.parse(cfg);
     if(!cfg.apiKey||!cfg.projectId){setSyncStatus('offline');return false}
     if(!firebase.apps.length){
       firebase.initializeApp({apiKey:cfg.apiKey,authDomain:cfg.authDomain,projectId:cfg.projectId,storageBucket:cfg.storageBucket,appId:cfg.appId});
@@ -498,7 +500,7 @@ function openSettings(){
 function closeSettings(){document.getElementById('settingsOverlay').classList.remove('show')}
 
 function saveFirebaseConfig(){
-  var cfg={apiKey:document.getElementById('fbApiKey').value.trim(),projectId:document.getElementById('fbProjectId').value.trim(),authDomain:document.getElementById('fbAuthDomain').value.trim(),appId:document.getElementById('fbAppId').value.trim()};
+  var cfg={apiKey:document.getElementById('fbApiKey').value.trim(),projectId:document.getElementById('fbProjectId').value.trim(),authDomain:document.getElementById('fbAuthDomain').value.trim(),storageBucket:document.getElementById('fbStorageBucket')?document.getElementById('fbStorageBucket').value.trim():''+'.firebasestorage.app',appId:document.getElementById('fbAppId').value.trim()};
   if(!cfg.apiKey||!cfg.projectId){showToast('أدخل API Key و Project ID','error');return}
   localStorage.setItem(LS_FB,JSON.stringify(cfg));
   if(firebase.apps.length){firebase.apps.forEach(function(a){a.delete()})}
